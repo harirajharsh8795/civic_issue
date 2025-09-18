@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""
+Text Classifier Training Script
+Extracted from text_classifier.ipynb for execution
+"""
+
+import pandas as pd
+import re
+from sklearn.model_selection import train_test_split
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.svm import LinearSVC
+from sklearn.metrics import classification_report, accuracy_score
+import joblib
+
+print("🚀 Starting Text Classifier Training...")
+
+# Load data
+print("📊 Loading dataset...")
+df = pd.read_csv("complaints_dataset_expanded.csv")
+print("✅ Dataset loaded")
+print("📋 Dataset shape:", df.shape)
+print("📋 Dataset columns:", df.columns.tolist())
+print("\n🔍 First few rows:")
+print(df.head())
+
+# Text cleaning function
+def clean_text(text):
+    text = str(text).lower()
+    text = re.sub(r"http\S+|www\S+|https\S+", '', text, flags=re.MULTILINE)  
+    text = re.sub(r'\@w+|\#','', text)  
+    text = re.sub(r'[^a-zA-Z\s]', '', text)  
+    return text
+
+print("\n🧹 Cleaning text data...")
+df["text"] = df["text"].apply(clean_text)
+print("✅ Text cleaning completed")
+
+print("\n📋 Columns after cleaning:", df.columns.tolist())
+
+# Prepare features and labels
+print("\n🎯 Preparing features and labels...")
+X = df["text"]
+y = df["label"]
+
+print(f"📊 Features shape: {X.shape}")
+print(f"📊 Labels shape: {y.shape}")
+print(f"📊 Unique labels: {y.unique()}")
+
+# Split data
+print("\n🔀 Splitting data...")
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y
+)
+
+print(f"✅ Train set: {X_train.shape[0]} samples")
+print(f"✅ Test set: {X_test.shape[0]} samples")
+
+# Vectorization
+print("\n🔤 Vectorizing text data...")
+vectorizer = TfidfVectorizer(max_features=10000, ngram_range=(1,3), stop_words='english')
+X_train_tfidf = vectorizer.fit_transform(X_train)
+X_test_tfidf = vectorizer.transform(X_test)
+
+print(f"✅ TF-IDF vectorization completed")
+print(f"📊 Training features shape: {X_train_tfidf.shape}")
+print(f"📊 Testing features shape: {X_test_tfidf.shape}")
+
+# Train model
+print("\n🤖 Training model...")
+model = LinearSVC()
+model.fit(X_train_tfidf, y_train)
+print("✅ Model training completed")
+
+# Evaluate model
+print("\n📈 Evaluating model...")
+y_pred = model.predict(X_test_tfidf)
+
+accuracy = accuracy_score(y_test, y_pred)
+print(f"✅ Accuracy: {accuracy:.4f}")
+print("\n📊 Classification Report:")
+print(classification_report(y_test, y_pred))
+
+# Save model and vectorizer
+print("\n💾 Saving model and vectorizer...")
+import os
+os.makedirs("../models", exist_ok=True)
+
+joblib.dump(model, "../models/text_classifier.pkl")
+joblib.dump(vectorizer, "../models/tfidf_vectorizer.pkl")
+print("✅ Model aur Vectorizer save ho gaye!")
+
+# Test saved model
+print("\n🧪 Testing saved model...")
+clf = joblib.load("../models/text_classifier.pkl")
+vec = joblib.load("../models/tfidf_vectorizer.pkl")
+
+sample = ["Street light kharab hai, raat me andhera ho jata hai"]
+sample_tfidf = vec.transform(sample)
+prediction = clf.predict(sample_tfidf)[0]
+print(f"🔮 Sample prediction: {prediction}")
+
+print("\n🎉 Text classifier training completed successfully!")

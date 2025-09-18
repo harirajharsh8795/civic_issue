@@ -1,0 +1,77 @@
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+env/
+venv/
+*.env
+.Python
+pip-log.txt
+pip-delete-this-directory.txt
+.coverage
+.pytest_cache/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+*.ipynb_checkpoints*
+
+# ML Models (large files)
+# Uncomment the lines below if you want to exclude model files
+# *.h5
+# *.pkl
+# *.joblib
+# *.bin
+# *.onnx
+
+# Data files (uncomment if datasets are too large)
+# data/audio/clips/
+# *.wav
+# *.mp3
+# *.mp4
+
+# Temporary files
+temp/
+tmp/
+*.tmp
+*.temp
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# VS Code
+.vscode/
+
+# Logs
+*.log
+
+# Environment files
+.env
+.env.*
+
+# Build output
+dist/
+build/
+out/
+
+# Coverage reports
+coverage/
+*.lcov
+
+# Misc
+*.swp
+*.swo
+.idea/
+*.bak
+*.tmp
